@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미니 타겟 게임</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="wrap">
+    <div class="cloud-row">☁️&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>
+    <h1>🌿 미니 타겟 게임</h1>
+    <div class="stats">
+      <div class="sc">
+        <span class="slabel">남은 시간</span>
+        <span class="sval" id="tv">30</span>
+      </div>
+      <div class="sdiv"></div>
+      <div class="sc">
+        <span class="slabel">점수</span>
+        <span class="sval" id="sv">0</span>
+      </div>
+    </div>
+    <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+    <div class="arena" id="arena">
+      <span class="heart" id="heart">💚</span>
+      <div class="arena-deco">🌳&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🌲</div>
+      <div class="overlay" id="ov">
+        <div class="ov-icon">💚</div>
+        <p class="ov-title" id="ot">미니 타겟 게임</p>
+        <p class="ov-sub" id="@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a3a1a;
+}
+
+#wrap {
+  width: 100%;
+  max-width: 520px;
+  min-height: 560px;
+  background-color: #1e4020;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, #2d6030 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 10% 80%, #163318 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 80%, #163318 0%, transparent 60%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  color: #c8f0c0;
+  padding: 1.6rem 1rem 2rem;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+/* 배경 클로버 패턴 */
+#wrap::before {
+  content: '🍀 🍀 🍀 🍀 🍀';
+  position: absolute;
+  top: 14px; left: 0; right: 0;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 18px;
+  opacity: .1;
+  pointer-events: none;
+  user-select: none;
+}
+#wrap::after {
+  content: '🍀 🍀 🍀 🍀 🍀';
+  position: absolute;
+  bottom: 36px; left: 0; right: 0;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 18px;
+  opacity: .1;
+  pointer-events: none;
+  user-select: none;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #7os">30초 안에 최대한 많은<br>초록 하트를 클릭하세요!</p>
+        <button class="btn" id="sb">게임 시작</button>
+      </div>
+    </div>
+    <div class="grass-row">🌿🍃🌱🍀🌿🌱🍃🌿</div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
