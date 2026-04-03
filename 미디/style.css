@@ -1,0 +1,306 @@
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a3a1a;
+}
+
+#wrap {
+  width: 100%;
+  max-width: 520px;
+  min-height: 560px;
+  background-color: #1e4020;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, #2d6030 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 10% 80%, #163318 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 80%, #163318 0%, transparent 60%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  color: #c8f0c0;
+  padding: 1.6rem 1rem 2rem;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+/* 배경 클로버 패턴 */
+#wrap::before {
+  content: '🍀 🍀 🍀 🍀 🍀';
+  position: absolute;
+  top: 14px; left: 0; right: 0;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 18px;
+  opacity: .1;
+  pointer-events: none;
+  user-select: none;
+}
+#wrap::after {
+  content: '🍀 🍀 🍀 🍀 🍀';
+  position: absolute;
+  bottom: 36px; left: 0; right: 0;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 18px;
+  opacity: .1;
+  pointer-events: none;
+  user-select: none;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #7de87a;
+  text-shadow: 0 0 18px rgba(80,220,80,.35), 2px 2px 0 rgba(0,0,0,.3);
+  position: relative;
+  z-index: 1;
+}
+
+/* 네잎클로버 SVG 장식 */
+.clover-deco {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: .7;
+}
+.clover-deco span { font-size: 20px; }
+
+.stats {
+  display: flex;
+  background: rgba(10,30,10,.45);
+  border: 1.5px solid rgba(80,180,60,.3);
+  border-radius: 16px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 300px;
+  z-index: 1;
+  box-shadow: 0 2px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(100,200,80,.15);
+}
+
+.sc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 0;
+  gap: 2px;
+}
+
+.slabel {
+  font-size: 10px;
+  font-weight: 700;
+  color: #6ab060;
+  letter-spacing: .8px;
+}
+
+.sval {
+  font-size: 26px;
+  font-weight: 900;
+  color: #c8f0c0;
+  line-height: 1;
+}
+.sval.pop { animation: spop .22s ease; }
+@keyframes spop {
+  50% { transform: scale(1.38); color: #7de87a; }
+}
+
+.sdiv {
+  width: 1.5px;
+  height: 38px;
+  background: rgba(80,180,60,.25);
+  align-self: center;
+}
+
+.bar-wrap {
+  width: 100%;
+  max-width: 300px;
+  height: 7px;
+  background: rgba(255,255,255,.07);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(80,180,60,.2);
+  z-index: 1;
+}
+
+.bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: #5ecf3e;
+  transition: width .25s linear, background .4s;
+}
+.bar.warn   { background: #c8a020; }
+.bar.danger { background: #c04028; }
+
+/* 게임 아레나 */
+.arena {
+  width: 100%;
+  max-width: 460px;
+  height: 320px;
+  background: rgba(8,24,8,.5);
+  border: 2px solid rgba(80,180,60,.35);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+  z-index: 1;
+  box-shadow:
+    0 4px 24px rgba(0,0,0,.4),
+    inset 0 1px 0 rgba(80,200,60,.1),
+    inset 0 0 40px rgba(0,20,0,.4);
+}
+
+/* 아레나 잔디 바닥 */
+.arena::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40px;
+  background: linear-gradient(to top, rgba(30,80,20,.5), transparent);
+  pointer-events: none;
+}
+
+/* 아레나 바닥 클로버 */
+.arena-deco {
+  position: absolute;
+  bottom: 6px; left: 0; right: 0;
+  text-align: center;
+  font-size: 16px;
+  opacity: .18;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: 10px;
+}
+
+/* 타겟 하트 */
+.heart {
+  position: absolute;
+  font-size: 40px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 2;
+  transition: opacity .12s, transform .12s;
+  animation: bob 2.4s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { filter: drop-shadow(0 2px 6px rgba(60,200,60,.4)); }
+  50%       { filter: drop-shadow(0 5px 14px rgba(60,220,60,.65)); }
+}
+.heart:hover { transform: translate(-50%,-50%) scale(1.18); animation: none; }
+.heart.hit   { transform: translate(-50%,-50%) scale(1.6) !important; opacity: 0 !important; animation: none !important; }
+
+/* 클로버 잎 낙하 파티클 */
+.leaf {
+  position: absolute;
+  font-size: 18px;
+  pointer-events: none;
+  z-index: 6;
+  animation: leaffall var(--dur) ease-in forwards;
+  transform-origin: center;
+}
+@keyframes leaffall {
+  0%   { opacity: 1; transform: translate(0,0) rotate(0deg) scale(1); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.4); }
+}
+
+/* 리플 */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  width: 72px; height: 72px;
+  background: rgba(80,220,60,.2);
+  border: 1.5px solid rgba(80,220,60,.4);
+  transform: translate(-50%,-50%) scale(0);
+  animation: rout .42s ease-out forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes rout { to { transform: translate(-50%,-50%) scale(2.4); opacity: 0; } }
+
+/* +1 팝 */
+.pop {
+  position: absolute;
+  font-size: 17px;
+  font-weight: 900;
+  color: #7de87a;
+  pointer-events: none;
+  z-index: 5;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.5);
+  animation: popup .62s ease-out forwards;
+}
+@keyframes popup {
+  0%   { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  60%  { opacity: 1; transform: translate(-50%, calc(-50% - 26px)) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 50px)) scale(.8); }
+}
+
+/* 오버레이 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  background: rgba(5,18,5,.82);
+  backdrop-filter: blur(7px);
+  border-radius: 20px;
+  z-index: 10;
+}
+
+.ov-icon {
+  font-size: 54px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%       { transform: translateY(-10px) rotate(4deg); }
+}
+
+.ov-title {
+  font-size: 21px;
+  font-weight: 900;
+  color: #7de87a;
+  letter-spacing: 1px;
+  text-shadow: 0 0 14px rgba(80,220,80,.4);
+}
+
+.ov-sub {
+  font-size: 12px;
+  color: #6ab060;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.btn {
+  margin-top: 4px;
+  padding: 10px 32px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(80,200,60,.5);
+  background: #2e7d20;
+  color: #c8f0c0;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(100,220,60,.2);
+  transition: transform .14s, background .14s;
+}
+.btn:hover  { background: #3a9e28; transform: scale(1.05) translateY(-1px); }
+.btn:active { transform: scale(.97); }
