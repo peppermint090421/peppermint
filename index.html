@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>내 주변 카페 찾기 서비스</title>
+    <title>내 위치 기반 카페 찾기</title>
     
     <style>
         * {
@@ -46,7 +46,7 @@
 
         .search-box h2 {
             font-size: 18px;
-            color: #4a3728; /* 커피 느낌의 브라운 색상 */
+            color: #4a3728; /* 따뜻한 브라운 색상 */
             margin-bottom: 12px;
             display: flex;
             align-items: center;
@@ -68,7 +68,7 @@
 
         .search-box button {
             padding: 10px 15px;
-            background-color: #4a3728; /* 버튼도 카페 테마로 변경 */
+            background-color: #4a3728; 
             color: white;
             border: none;
             border-radius: 4px;
@@ -96,7 +96,7 @@
         }
 
         .place-item:hover {
-            background-color: #fcf8f5; /* 마우스 올렸을 때 따뜻한 색감 */
+            background-color: #fcf8f5;
         }
 
         .place-item h5 {
@@ -112,7 +112,7 @@
 
         .place-item .distance {
             font-size: 12px;
-            color: #d941c3; /* 내 위치로부터의 거리 표시 */
+            color: #d941c3; /* 내 위치로부터의 거리 */
             font-weight: bold;
             margin-top: 5px;
         }
@@ -149,7 +149,7 @@
         let placeService; 
         let infowindow; 
         let markers = []; 
-        let currentCenterPos; // 사용자의 현재 위치를 저장할 변수
+        let currentCenterPos; 
 
         // 카카오맵 스크립트 로드 완료 후 실행
         kakao.maps.load(function() {
@@ -159,8 +159,10 @@
         // 지도 초기화 함수
         function initMap() {
             const mapContainer = document.getElementById('map'); 
+            
+            // 최초 기본 옵션 설정 (우선 서울시청으로 세팅해두고, 위치 권한 성공 시 내 위치로 덮어씁니다)
             const defaultOption = {
-                center: new kakao.maps.LatLng(37.566826, 126.9786567), // 기본 서울시청 위치
+                center: new kakao.maps.LatLng(37.566826, 126.9786567), 
                 level: 5 // 확대 레벨 5
             };
 
@@ -168,44 +170,52 @@
             placeService = new kakao.maps.services.Places();
             infowindow = new kakao.maps.InfoWindow({ zIndex: 1 });
 
-            // 사용자 현재 위치 가져오기
+            // [핵심] 브라우저에게 실제 "내 위치" 권한 요청하기
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(function(position) {
-                    const lat = position.coords.latitude;  
-                    const lon = position.coords.longitude; 
+                    // 사용자가 위치 권한을 승인하여 진짜 "내 위치" 좌표를 가져왔을 때 실행됩니다.
+                    const lat = position.coords.latitude;  // 실제 내 위도
+                    const lon = position.coords.longitude; // 실제 내 경도
                     
                     currentCenterPos = new kakao.maps.LatLng(lat, lon);
+                    map.setCenter(currentCenterPos); // 지도의 중심을 진짜 내 위치로 변경
                     
-                    // 지도 중심을 현재 위치로 변경
-                    map.setCenter(currentCenterPos);
+                    // 내 위치에 빨간색 기본 마커 표시
+                    const myLocationMarker = new kakao.maps.Marker({
+                        position: currentCenterPos,
+                        map: map
+                    });
                     
-                    // 현재 위치에 특별한 마커(혹은 여기 있다는 표시) 남기기 생략하고 바로 카페 검색
-                    // 카카오 API의 카테고리 코드 'CE7'이 '카페'를 뜻합니다.
+                    infowindow.setContent('<div style="padding:5px;font-size:12px;color:blue;font-weight:bold;">📍 내가 있는 곳</div>');
+                    infowindow.open(map, myLocationMarker);
+
+                    // 진짜 내 위치를 기준으로 반경 2km 이내의 카페 검색!
                     searchCurrentLocationCafes(currentCenterPos);
                     
                 }, function(error) {
-                    console.error("위치 권한 거부됨. 기본 위치에서 카페를 검색합니다.", error);
-                    currentCenterPos = map.getCenter();
+                    // 로컬 파일(file:///)로 열었거나 사용자가 차단했을 때 안전하게 기본값으로 처리하는 에러 콜백
+                    console.warn("브라우저 보안 정책 또는 권한 거부로 내 위치를 가져오지 못했습니다. 기본 위치로 대체합니다.");
+                    currentCenterPos = map.getCenter(); 
                     searchCurrentLocationCafes(currentCenterPos);
                 });
             } else {
-                alert("이 브라우저에서는 위치 서비스를 지원하지 않습니다.");
+                // 브라우저가 위치 기능을 아예 지원하지 않을 때
                 currentCenterPos = map.getCenter();
                 searchCurrentLocationCafes(currentCenterPos);
             }
         }
 
-        // 현재 위치 중심 주변의 카페를 검색하는 함수 (처음 로딩용)
+        // 중심 위치 주변의 카페를 검색하는 함수
         function searchCurrentLocationCafes(location) {
-            // categorySearch를 사용하면 키워드 입력 없이 '카페(CE7)' 카테고리만 지정해서 검색 가능합니다.
+            // 카카오 카테고리 코드 'CE7'(=카페)을 사용하여 주변 검색
             placeService.categorySearch('CE7', placesSearchCB, {
-                location: location, // 중심 좌표
-                radius: 2000,       // 중심 좌표 기준 반경 2000m(2km) 이내 검색
-                sort: kakao.maps.services.SortBy.DISTANCE // 거리순 정렬
+                location: location, // 중심 좌표 (성공 시 내 위치 / 실패 시 기본 위치)
+                radius: 2000,       // 반경 2km 이내
+                sort: kakao.maps.services.SortBy.DISTANCE // 가까운 거리순 정렬
             });
         }
 
-        // 사용자가 검색창에 직접 '홍대 카페' 등을 쳤을 때 작동하는 함수
+        // 검색창에 직접 검색어를 입력했을 때 작동하는 함수
         function searchNewCafe() {
             const keyword = document.getElementById('keyword').value;
 
@@ -214,14 +224,14 @@
                 return false;
             }
 
-            // 키워드로 카페 검색 진행
+            // 입력 키워드로 장소 검색 진행
             placeService.keywordSearch(keyword, placesSearchCB);
         }
 
         // 검색 완료 후 실행되는 콜백 함수
         function placesSearchCB(data, status, pagination) {
             if (status === kakao.maps.services.Status.OK) {
-                clearMap();
+                clearMap(); // 기존 마커와 목록 삭제
 
                 const bounds = new kakao.maps.LatLngBounds();
                 const listEl = document.getElementById('placesList');
@@ -233,7 +243,7 @@
 
                     bounds.extend(placePosition);
 
-                    // 마커와 리스트 클릭 이벤트 연동
+                    // 마커와 리스트 아이템 클릭 이벤트 연동
                     (function(marker, title, place) {
                         kakao.maps.event.addListener(marker, 'click', function() {
                             displayInfoWindow(marker, title);
@@ -249,7 +259,7 @@
                     listEl.appendChild(itemEl);
                 }
 
-                // 검색된 카페들을 한눈에 볼 수 있도록 지도 범위 맞춤
+                // 검색된 모든 카페들이 화면에 예쁘게 다 들어오도록 지도 시야 조정
                 map.setBounds(bounds);
 
             } else if (status === kakao.maps.services.Status.ZERO_RESULT) {
@@ -259,7 +269,7 @@
             }
         }
 
-        // 마커 추가
+        // 지도에 마커 추가
         function addMarker(position) {
             const marker = new kakao.maps.Marker({
                 position: position,
@@ -269,7 +279,7 @@
             return marker;
         }
 
-        // 리스트 아이템 생성 (거리 정보 추가됨)
+        // 리스트 아이템 생성
         function createListItem(place, index) {
             const el = document.createElement('li');
             el.className = 'place-item';
@@ -282,10 +292,10 @@
                 itemStr += `<div class="address">${place.address_name}</div>`;
             }
             
-            // 내 위치로부터 몇 미터(m) 떨어져 있는지 표시 (데이터에 distance 값이 있을 경우)
+            // 거리 정보 표시
             if (place.distance) {
                 let distanceText = place.distance > 1000 ? (place.distance / 1000).toFixed(1) + 'km' : place.distance + 'm';
-                itemStr += `<div class="distance">📍 내 위치에서 ${distanceText}</div>`;
+                itemStr += `<div class="distance">📍 거리: ${distanceText}</div>`;
             }
 
             el.innerHTML = itemStr;
@@ -299,7 +309,7 @@
             infowindow.open(map, marker);
         }
 
-        // 맵 초기화
+        // 화면 청소
         function clearMap() {
             for (let i = 0; i < markers.length; i++) {
                 markers[i].setMap(null);
